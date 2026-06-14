@@ -1,0 +1,59 @@
+# ============================================================================
+# E-Market 电商平台 —— 后端配置文件
+# 技术栈: SpringBoot 3.2 + MyBatis-Plus + H2 内存数据库 + JWT 认证
+# ============================================================================
+
+# ======================== 服务端口 ========================
+server:
+  port: 8080
+
+spring:
+  application:
+    name: emarket-backend
+
+  # ======================== Web MVC 配置 ========================
+  web:
+    resources:
+      add-mappings: false                  # 关闭默认静态资源映射, 使404异常能被全局处理器捕获
+  mvc:
+    throw-exception-if-no-handler-found: true  # 请求未匹配到 Handler 时抛出 NoHandlerFoundException
+
+  # ======================== 数据源配置 (H2 内存数据库) ========================
+  datasource:
+    # H2 兼容 MySQL 模式, 数据常驻内存 (进程结束数据消失)
+    url: jdbc:h2:mem:emarket;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;NON_KEYWORDS=USER
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  # ======================== H2 控制台配置 ========================
+  h2:
+    console:
+      enabled: true
+      path: /h2-console                     # 访问 http://localhost:8080/h2-console 查看数据库
+
+  # ======================== SQL 初始化 ========================
+  sql:
+    init:
+      mode: always                          # 每次启动都执行初始化脚本
+      schema-locations: classpath:db/schema.sql   # 建表 DDL
+      data-locations: classpath:db/data.sql       # 初始数据 DML
+
+# ======================== MyBatis-Plus 配置 ========================
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true      # 下划线转驼峰: order_no → orderNo
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl  # SQL 日志输出到控制台
+  global-config:
+    db-config:
+      id-type: auto                         # 主键自增策略
+      logic-delete-field: deleted           # 逻辑删除字段名
+      logic-delete-value: 1                 # 已删除标记值
+      logic-not-delete-value: 0             # 未删除标记值
+
+# ======================== JWT 认证配置 ========================
+jwt:
+  # HS256 签名密钥 (生产环境应使用更复杂的随机字符串并通过环境变量注入)
+  secret: emarket-jwt-secret-key-2024-very-long-secret-key-for-hs256
+  # Token 过期时间 (毫秒), 86400000 = 24 小时
+  expiration: 86400000
